@@ -63,8 +63,13 @@ Droidspaces must provide the Android GPU stack to the container:
 
 - `enable_anland=1` and `enable_gpu_mode=1`
 - bind mounts for `/dev/mali0` (through GPU mode), `/dev/dri`, `/dev/dma_heap`,
-  `/vendor`, `/system`, `/system_ext`, `/apex`, and `/dev/__properties__`
+  `/vendor`, `/system`, `/system_ext`, `/apex`, `/dev/__properties__`, and
+  `/dev/socket`
 - the Anland socket mounted at `/run/display.sock`
+
+The generated `container.config` prefills these bind mounts for Anland + GPU
+builds. When starting such a container manually with the `droidspaces` CLI,
+pass the same paths with `-B`; `--gpu` alone only adds the device nodes.
 
 The `plasma-mali@<user>.service` unit starts `startplasma-wayland` in a logind
 session. It waits for `/run/display.sock`, refreshes `/opt/hy/libexec/kwin_wayland`

@@ -106,7 +106,8 @@ Native and QEMU builds generate `container.config` from the effective build opti
 | KDE or KDE Mobile | `allow_userns=1` |
 | Docker enabled | `net_mode=nat`; otherwise keep the app default |
 | Snapdragon GPU support enabled | `enable_gpu_mode=1` |
-| Anland Next | `bind_mounts=/data/local/tmp/awl:/run/anland` |
+| Anland Wayland + GPU | `bind_mounts` prefilled with `/vendor`, `/system`, `/system_ext`, `/apex`, `/dev/__properties__`, `/dev/socket`, `/dev/dri`, and `/dev/dma_heap` |
+| Anland Next | Adds `bind_mounts=/data/local/tmp/awl:/run/anland` to the GPU bind list |
 | `enable_zh_tz=true` (Chinese locale and Shanghai timezone) | `dns_servers=114.114.114.114` |
 
 Mount paths are set through `bind_mounts`; environment variables cannot be set through this file. When the host kernel does not support user namespaces, the corresponding KDE option remains checked but disabled and unavailable.

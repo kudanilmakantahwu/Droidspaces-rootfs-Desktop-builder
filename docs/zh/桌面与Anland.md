@@ -34,7 +34,7 @@ startplasma-x11
 
 Anland Wayland 支持 Debian 13、Ubuntu 26、Fedora 43/44/45 和 Arch。Fedora 45 与 Arch 的 KDE 仅使用 Anland Wayland；KDE 使用 patched KWin/Xwayland，GNOME 使用 patched Mutter。GNOME 在这些发行版上安装完整桌面和基础应用。Niri、Hyprland、Mango、Denial 提供轻量会话、终端、XDG portal、音频和字体，用户可自行添加桌面应用。它们的 ARM64 包由 [`droidspaces-package`](https://github.com/Goldzxcbug/droidspaces-package) 发布，RootFS 构建时从对应 Release 安装。
 
-Fedora 与 Debian 13 的 KDE + Anland Wayland 镜像在 `enable_mesa=true` 时属于 MediaTek Mali 变体。RootFS 使用自身 glibc 编译 libhybris，并依赖设备现有的 Mali kbase 驱动；同时从固定的 `lfdevs/mesa-for-android-container` 源码重新编译 Mesa 的 `libgallium`，加入 zink 虚拟描述符回退（`ZINK_DEBUG=dummydes`），因为 Mali r49 缺少 `VK_EXT_robustness2` `nullDescriptor`，未打补丁的 Mesa 会退回 llvmpipe。Droidspaces 的 GPU 模式需要向容器暴露 `/dev/mali0`、`/dev/dri`、`/dev/dma_heap`、`/vendor`、`/system`、`/system_ext`、`/apex` 和 `/dev/__properties__`；Anland socket 挂载到 `/run/display.sock`。RootFS 不包含、也不刷写内核镜像或内核模块。`vgem` 仍由宿主加载并为容器提供渲染节点，因此只要内核和 GPU 固件不变，换 ROM 不需要重新构建这套用户态。
+Fedora 与 Debian 13 的 KDE + Anland Wayland 镜像在 `enable_mesa=true` 时属于 MediaTek Mali 变体。RootFS 使用自身 glibc 编译 libhybris，并依赖设备现有的 Mali kbase 驱动；同时从固定的 `lfdevs/mesa-for-android-container` 源码重新编译 Mesa 的 `libgallium`，加入 zink 虚拟描述符回退（`ZINK_DEBUG=dummydes`），因为 Mali r49 缺少 `VK_EXT_robustness2` `nullDescriptor`，未打补丁的 Mesa 会退回 llvmpipe。Droidspaces 的 GPU 模式需要向容器暴露 `/dev/mali0`、`/dev/dri`、`/dev/dma_heap`、`/vendor`、`/system`、`/system_ext`、`/apex`、`/dev/__properties__` 和 `/dev/socket`；RootFS 的 `container.config` 会为 Anland + GPU 构建预填这些 bind mounts。使用 CLI 启动时需通过 `-B` 显式添加，单用 `--gpu` 不会挂载 `/vendor`。Anland socket 挂载到 `/run/display.sock`。RootFS 不包含、也不刷写内核镜像或内核模块。`vgem` 仍由宿主加载并为容器提供渲染节点，因此只要内核和 GPU 固件不变，换 ROM 不需要重新构建这套用户态。
 
 在 Android 设备上完成以下准备：
 

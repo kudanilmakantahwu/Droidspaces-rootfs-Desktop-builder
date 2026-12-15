@@ -5,6 +5,7 @@ write_rootfs_config() {
     local audio="${4:?}" docker_enabled="${5:?}" gpu_enabled="${6:?}"
     local zh_tz_enabled="${7:-false}"
     local anland=0 x11=0 pulse=0 userns=0 gpu=0
+    local -a bind_mounts=()
 
     case "$desktop" in none|kde|kde-mobile|gnome|anland-next|niri|hyprland|mango|denial) ;; *) return 1 ;; esac
     case "$backend" in
@@ -19,6 +20,25 @@ write_rootfs_config() {
     [[ "$desktop" == kde || "$desktop" == kde-mobile ]] && userns=1
     [[ "$gpu_enabled" == true ]] && gpu=1
 
+    # GPU-accelerated Anland sessions need the Android graphics stack. Droidspaces
+    # GPU mode only adds the device nodes, so prefill the bind mounts in the
+    # recommendation used by the installation wizard.
+    if [[ "$anland" == 1 && "$gpu" == 1 ]]; then
+        bind_mounts+=(
+            /vendor:/vendor:ro
+            /system:/system:ro
+            /system_ext:/system_ext:ro
+            /apex:/apex:ro
+            /dev/__properties__:/dev/__properties__:ro
+            /dev/socket:/dev/socket:ro
+            /dev/dri:/dev/dri
+            /dev/dma_heap:/dev/dma_heap
+        )
+    fi
+    if [[ "$desktop" == anland-next ]]; then
+        bind_mounts+=(/data/local/tmp/awl:/run/anland)
+    fi
+
     {
         printf '%s\n' '# Droidspaces 推荐配置'
         printf 'enable_anland=%s\nenable_termux_x11=%s\nenable_pulseaudio=%s\n' "$anland" "$x11" "$pulse"
@@ -29,8 +49,10 @@ write_rootfs_config() {
         if [[ "$docker_enabled" == true ]]; then
             printf '%s\n' 'net_mode=nat'
         fi
-        if [[ "$desktop" == anland-next ]]; then
-            printf '%s\n' 'bind_mounts=/data/local/tmp/awl:/run/anland'
+        if ((${#bind_mounts[@]})); then
+            local joined
+            joined="$(IFS=,; printf '%s' "${bind_mounts[*]}")"
+            printf 'bind_mounts=%s\n' "$joined"
         fi
     } > "$output"
 }
