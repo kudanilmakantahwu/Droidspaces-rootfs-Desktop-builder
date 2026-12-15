@@ -60,8 +60,10 @@ install_build_deps() {
             libdrm-devel vulkan-headers
         # install-mesa holds mesa* with a dnf exclude; the build still needs
         # the gbm headers and link for libhybris. The matching runtime package
-        # is already installed, so this only adds the -devel files.
-        dnf install -y --setopt=install_weak_deps=False --disableexcludes=all \
+        # is already installed, so this only adds the -devel files. Fedora 43
+        # uses dnf5, which rejects the old --disableexcludes=all flag; its
+        # config equivalent is disable_excludes=*.
+        dnf install -y --setopt=install_weak_deps=False --setopt=disable_excludes='*' \
             mesa-libgbm-devel
     elif command -v pacman >/dev/null 2>&1; then
         pacman -Sy --noconfirm
