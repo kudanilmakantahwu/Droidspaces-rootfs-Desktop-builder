@@ -22,6 +22,7 @@
 | `nosnap.sh` | Ubuntu RootFS 构建环境 | 移除 Snap、阻止其重新安装，并配置传统 deb 软件源。 |
 | `bashrc.sh` | Linux 用户 shell | 提供 Docker 快捷命令、温度查看和 SSH 文件传输等辅助函数。 |
 | `start/desktop-session.service` | Linux 容器的 systemd | 通过统一入口自动启动所选桌面会话。 |
+| `mali/*` | RootFS 构建环境 | 为 Fedora 与 Debian 13 的 KDE Anland 镜像构建 MediaTek Mali + libhybris 用户态，并安装 `plasma-mali@.service`。说明见 [`mali/README.md`](mali/README.md)。 |
 | `binfmt/*` | Linux 容器的 systemd/内核 | 检查并挂载 `binfmt_misc`，为 QEMU 跨架构执行做准备。 |
 
 构建入口先运行 `sync-tui.sh` 获取并解压 `Gold-bug-tui.tar.gz`，再将解压目录和 `scripts/` 作为 BuildKit 只读挂载交给 `install-rootfs-tools.sh` 安装。七个 Anland 入口分别保留，共享函数安装到 `/usr/local/lib/droidspaces/tui/`。KDE/KDE Mobile 镜像安装 PipeWire 配置；Anland Wayland 镜像安装 WirePlumber 配置。

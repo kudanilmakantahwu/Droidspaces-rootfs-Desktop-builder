@@ -1,0 +1,18 @@
+#!/bin/sh
+# kwin_wayland_wrapper starts kwin_wayland through PATH, and /opt/hy/bin comes first. KWin
+# runs on the Mali blob's own EGL through libhybris, not on the session's zink setup.
+#
+# /etc/environment on this rootfs exports the KGSL stack (MESA_LOADER_DRIVER_OVERRIDE,
+# GALLIUM_DRIVER, FD_FORCE_KGSL).  KWin still loads Mesa's libgbm and creates a GBM
+# device on vgem before Anland starts; the kgsl Gallium driver cannot open that node,
+# so gbm_create_device() fails.  Strip the client stack from KWin itself and let GBM
+# use the default vgem/swrast path.
+unset MESA_LOADER_DRIVER_OVERRIDE GALLIUM_DRIVER FD_FORCE_KGSL \
+      HYBRIS_VK_DRM_NODE HYBRIS_VK_HIDE_EXTS HYBRIS_VK_HIDE_FEATURES
+export LD_LIBRARY_PATH=/opt/hy/inst/lib HYBRIS_PATCH_TLS=1 HYBRIS_ANDROID_SDK_VERSION=36 KWIN_COMPOSE=O2ES
+export LIBEGL=/vendor/lib64/egl/libGLES_mali.so LIBGLESV2=/vendor/lib64/egl/libGLES_mali.so
+# libdrm skips vgem (a platform device without a device tree node), so name it
+export ANLAND_DRM_DEVICE=/dev/dri/renderD128
+# Children (Xwayland, the lock screen) get mali-gpu.env back at exec
+export LD_PRELOAD="/opt/hy/bin/vkstub.so /opt/hy/bin/scrubenv.so"
+exec /opt/hy/libexec/kwin_wayland "$@"

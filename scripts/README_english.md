@@ -22,6 +22,7 @@ This directory contains installers used while building the RootFS, maintenance t
 | `nosnap.sh` | Ubuntu RootFS build environment | Removes Snap, prevents reinstallation, and configures traditional deb sources. |
 | `bashrc.sh` | Linux user shell | Adds Docker aliases, thermal helpers, and an SSH file-transfer helper. |
 | `start/desktop-session.service` | Linux container systemd | Starts the selected desktop session through one common entry point. |
+| `mali/*` | RootFS build environment | Builds the MediaTek Mali + libhybris userland for Fedora and Debian 13 KDE Anland images and installs `plasma-mali@.service`. See [`mali/README.md`](mali/README.md). |
 | `binfmt/*` | Linux container systemd/kernel | Checks and mounts `binfmt_misc` for QEMU cross-architecture execution. |
 
 The build entry points run `sync-tui.sh` to fetch and extract `Gold-bug-tui.tar.gz`, then pass the extracted directory and `scripts/` as read-only BuildKit mounts to `install-rootfs-tools.sh`. The seven Anland entry points are retained, with shared functions installed under `/usr/local/lib/droidspaces/tui/`. KDE/KDE Mobile images include the PipeWire configuration; Anland Wayland images include the WirePlumber configuration.

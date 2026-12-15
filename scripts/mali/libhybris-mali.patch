@@ -1,0 +1,284 @@
+diff --git a/hybris/common/hooks.c b/hybris/common/hooks.c
+index 303f2ff..bfb5c0c 100644
+--- a/hybris/common/hooks.c
++++ b/hybris/common/hooks.c
+@@ -356,6 +356,17 @@ static void *_hybris_hook_malloc45(size_t size)
+ }
+ #endif
+ 
++static void *_hybris_hook_aligned_alloc(size_t alignment, size_t size)
++{
++    TRACE_HOOK("alignment %zu size %zu", alignment, size);
++
++    void *res = memalign(alignment, size);
++
++    TRACE_HOOK("res %p", res);
++
++    return res;
++}
++
+ static size_t _hybris_hook_malloc_usable_size (void *ptr)
+ {
+     TRACE_HOOK("ptr %p", ptr);
+@@ -2944,6 +2955,7 @@ static struct _hook hooks_common[] = {
+     HOOK_DIRECT_NO_DEBUG(memalign),
+     HOOK_DIRECT_NO_DEBUG(valloc),
+     HOOK_DIRECT_NO_DEBUG(pvalloc),
++    HOOK_INDIRECT(aligned_alloc),
+     HOOK_DIRECT(fread),
+     HOOK_DIRECT_NO_DEBUG(getxattr),
+     HOOK_DIRECT(mprotect),
+@@ -3411,6 +3423,26 @@ void hybris_set_hook_callback(hybris_hook_cb callback)
+ #define STRINGIFY(x) QUOTE(x)
+ #define LINKER_VERSION_DEFAULT_STRING STRINGIFY(LINKER_VERSION_DEFAULT)
+ 
++
++/* Parse a decimal integer without strtol/atoi: those reach the locale
++ * through TLS, and the first Android linker init can run on a thread
++ * whose glibc TLS image is not initialised on this device. */
++static int hybris_parse_int(const char *s)
++{
++	int v = 0;
++	int neg = 0;
++
++	if (!s)
++		return 0;
++	while (*s == ' ' || *s == '\t')
++		s++;
++	if (*s == '-') { neg = 1; s++; }
++	else if (*s == '+') s++;
++	while (*s >= '0' && *s <= '9')
++		v = v * 10 + (*s++ - '0');
++	return neg ? -v : v;
++}
++
+ static int get_android_sdk_version()
+ {
+     static int sdk_version = -1;
+@@ -3425,12 +3457,22 @@ static int get_android_sdk_version()
+     // bionic implementation and avoid having to implement all the fancy bionic
+     // property features which are mandatory now and cannot be stubbed as
+     // previously.
++    const char *version_override = getenv("HYBRIS_ANDROID_SDK_VERSION");
++    if (version_override && *version_override) {
++        int override = hybris_parse_int(version_override);
++        if (override > 0) {
++            sdk_version = override;
++            LOGD("Using SDK API version %i (override)\n", sdk_version);
++            return sdk_version;
++        }
++    }
++
+     char value[PROP_VALUE_MAX];
+     my_property_get("ro.build.version.sdk", value, LINKER_VERSION_DEFAULT_STRING);
+ 
+     sdk_version = LINKER_VERSION_DEFAULT;
+     if (strlen(value) > 0) {
+-        sdk_version = atoi(value);
++        sdk_version = hybris_parse_int(value);
+     }
+ 
+ #ifdef UBUNTU_LINKER_OVERRIDES
+@@ -3448,9 +3490,9 @@ static int get_android_sdk_version()
+     }
+ #endif
+ 
+-    char *version_override = getenv("HYBRIS_ANDROID_SDK_VERSION");
++    version_override = getenv("HYBRIS_ANDROID_SDK_VERSION");
+     if (version_override)
+-        sdk_version = atoi(version_override);
++        sdk_version = hybris_parse_int(version_override);
+ 
+     LOGD("Using SDK API version %i\n", sdk_version);
+ 
+diff --git a/hybris/common/legacy_properties/properties.c b/hybris/common/legacy_properties/properties.c
+index 0191e7c..12d249c 100644
+--- a/hybris/common/legacy_properties/properties.c
++++ b/hybris/common/legacy_properties/properties.c
+@@ -61,7 +61,6 @@ static int send_prop_msg(prop_msg_t *msg,
+ 	int s;
+ 	int r;
+ 	int result = -1;
+-	int patched_init = 0;
+ 
+ 	/* if we tried to talk to the server in the past and didn't get a reply,
+ 	 * it's fairly safe to say that init is not patched and this is all
+@@ -90,26 +89,25 @@ static int send_prop_msg(prop_msg_t *msg,
+ 	r = TEMP_FAILURE_RETRY(send(s, msg, sizeof(prop_msg_t), 0));
+ 
+ 	if (r == sizeof(prop_msg_t)) {
+-		// We successfully wrote to the property server, so use recv
+-		// in case we need to get a property. Once the other side is
+-		// finished, the socket is closed.
+-		while ((r = recv(s, msg, sizeof(prop_msg_t), 0)) > 0) {
+-			if (r != sizeof(prop_msg_t)) {
+-				close(s);
+-				return result;
++		/* Stock Android init replies with a 4-byte length and the
++		 * value bytes, not an echoed prop_msg_t. Parse that form so
++		 * GETPROP succeeds without falling back to the build.prop
++		 * cache, which allocates through glibc on driver threads that
++		 * have no glibc TLS (crash in __libc_malloc tcache). */
++		uint32_t reply_len = 0;
++		int rr = TEMP_FAILURE_RETRY(recv(s, &reply_len, sizeof(reply_len), MSG_WAITALL));
++
++		if (rr == (int)sizeof(reply_len) && reply_len <= PROP_VALUE_MAX - 1) {
++			memset(msg->value, 0, sizeof(msg->value));
++			if (reply_len == 0) {
++				result = 0;
++			} else if (TEMP_FAILURE_RETRY(recv(s, msg->value, reply_len, MSG_WAITALL)) == (int)reply_len) {
++				result = 0;
+ 			}
+-
+-			/* If we got a reply, this is a patched init */
+-			if (!patched_init)
+-				patched_init = 1;
+-
+-			if (propfn)
++			if (result == 0 && propfn)
+ 				propfn(msg->name, msg->value, cookie);
+-		}
+-
+-		/* We also just get a close in case of setprop */
+-		if ((r >= 0) && (patched_init ||
+-				(msg->cmd == PROP_MSG_SETPROP))) {
++		} else if (rr == 0 && msg->cmd == PROP_MSG_SETPROP) {
++			/* setprop is answered with a plain close */
+ 			result = 0;
+ 		} else {
+ 			send_prop_msg_no_reply = 1;
+@@ -162,6 +160,58 @@ static int property_get_socket(const char *key, char *value, const char *default
+ 	return 0;
+ }
+ 
++
++/* Allocation-free build.prop lookup. Hooks can be called from driver
++ * threads that have no glibc TLS, so malloc/fopen (which reaches the
++ * tcache fast path) is not safe here. */
++static int build_prop_lookup(const char *key, char *value)
++{
++	static char buf[512 * 1024];
++	static const char *const paths[] = {
++		"/system/build.prop", "/system_ext/build.prop",
++		"/vendor/build.prop", "/product/build.prop",
++		"/odm/build.prop", NULL
++	};
++	size_t klen = strlen(key);
++
++	for (int i = 0; paths[i]; i++) {
++		int fd = open(paths[i], O_RDONLY);
++		ssize_t n;
++		char *p;
++
++		if (fd < 0)
++			continue;
++		n = read(fd, buf, sizeof(buf) - 1);
++		close(fd);
++		if (n <= 0)
++			continue;
++
++		buf[n] = '\0';
++		p = buf;
++		while (p && *p) {
++			char *nl = strchr(p, '\n');
++
++			if (nl)
++				*nl = '\0';
++			if (!strncmp(p, key, klen) && p[klen] == '=') {
++				char *v = p + klen + 1;
++				size_t vlen = strlen(v);
++
++				while (vlen && v[vlen - 1] == '\r')
++					v[--vlen] = '\0';
++				if (vlen > PROP_VALUE_MAX - 1)
++					vlen = PROP_VALUE_MAX - 1;
++				memcpy(value, v, vlen);
++				value[vlen] = '\0';
++				return (int)vlen;
++			}
++			p = nl ? nl + 1 : NULL;
++		}
++	}
++
++	return -1;
++}
++
+ int my_property_get(const char *key, char *value, const char *default_value)
+ {
+ 	char *ret = NULL;
+@@ -174,6 +224,12 @@ int my_property_get(const char *key, char *value, const char *default_value)
+ 	// This will increase latency if multiple threads are doing many
+ 	// parallel lookups to new properties, but the overhead should
+ 	// be offset with the caching eventually.
++	if (key && getenv("HYBRIS_LOG_PROPS")) {
++		write(2, "PROPGET ", 8);
++		write(2, key, strlen(key));
++		write(2, "\n", 1);
++	}
++
+ 	runtime_cache_lock();
+ 	if (runtime_cache_get(key, value) == 0) {
+ 		ret = value;
+@@ -187,19 +243,23 @@ int my_property_get(const char *key, char *value, const char *default_value)
+ 		return strlen(ret);
+ 
+ 
+-	/* In case the socket is not available, search the property file cache by hand */
+-	ret = hybris_propcache_find(key);
++	/* The socket is unavailable or init refused this uid. Look the
++	 * property up in the plain-text build.prop files without any
++	 * allocation: a malloc here can run on a driver thread with no
++	 * glibc TLS and crash in the tcache fast path. */
++	{
++		int blen = build_prop_lookup(key, value);
+ 
+-	if (ret) {
+-		strcpy(value, ret);
+-		return strlen(value);
+-	} else if (default_value != NULL) {
++		if (blen >= 0)
++			return blen;
++	}
++
++	if (default_value != NULL) {
+ 		strcpy(value, default_value);
+ 		return strlen(value);
+-	} else {
+-		value = '\0';
+ 	}
+ 
++	value[0] = '\0';
+ 	return 0;
+ }
+ 
+diff --git a/hybris/egl/egl.c b/hybris/egl/egl.c
+index 2f70556..664233b 100644
+--- a/hybris/egl/egl.c
++++ b/hybris/egl/egl.c
+@@ -326,7 +326,16 @@ EGLDisplay __eglHybrisGetPlatformDisplayCommon(EGLenum platform,
+ 			break;
+ #endif
+ 		case EGL_PLATFORM_GBM_KHR:
+-			hybris_ws = "lindroid-drm";
++			/* GBM has no native window system on Android. Lindroid
++			 * provides one through its evdi card; without it (e.g.
++			 * Anland on a plain DRM render node) fall back to the
++			 * surfaceless/null backend so KWin's RenderDevice can
++			 * still initialize an EGL display on the render node. */
++			if (access("/dev/dri/by-path/platform-evdi-lindroid.0-card", F_OK) == 0) {
++				hybris_ws = "lindroid-drm";
++			} else {
++				hybris_ws = "null";
++			}
+ 			break;
+ 
+ 		case EGL_PLATFORM_X11_KHR:
+@@ -435,7 +444,7 @@ const char * eglQueryString(EGLDisplay dpy, EGLint name)
+ 		const char *ret = _eglQueryString(dpy, name);
+ 		static char eglextensionsbuf[2048];
+ 		snprintf(eglextensionsbuf, 2046, "%s %s", ret,
+-			"EGL_EXT_client_extensions EGL_EXT_platform_wayland EGL_KHR_platform_wayland EGL_MESA_platform_surfaceless"
++			"EGL_EXT_client_extensions EGL_KHR_platform_gbm EGL_MESA_platform_gbm EGL_EXT_platform_wayland EGL_KHR_platform_wayland EGL_MESA_platform_surfaceless"
+ 		);
+ 		ret = eglextensionsbuf;
+ 		return ret;

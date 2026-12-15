@@ -40,7 +40,7 @@ while getopts "i:v:K:L:B:P:C:a:b:c:d:e:f:g:h:n:S:u:A:" opt; do
   esac
 done
 
-: "${USERNAME:=Gold}"
+: "${USERNAME:=niravelle}"
 : "${ANLAND_RELEASE_REPOSITORY:=Goldzxcbug/droidspaces-package}"
 : "${ANLAND_PACKAGE_REVISION:=}"
 

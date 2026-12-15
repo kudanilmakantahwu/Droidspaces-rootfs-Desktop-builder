@@ -13,7 +13,7 @@ Subscribe to the rolling desktop feed in Droidspaces: [Chinese RootFS (GitHub)](
 ## What it provides
 
 - Eight distribution targets, with X11 and Anland Wayland support depending on the selected profile and distribution.
-- Optional Chinese locale, Fcitx5, Google Chrome, Snapdragon GPU support, audio forwarding, development tools, and Docker.
+- Optional Chinese locale, Fcitx5, Google Chrome, Snapdragon Adreno and Fedora/Debian 13 MediaTek Mali GPU support, audio forwarding, development tools, and Docker.
 - Automatic GitHub Release publishing, desktop session startup, USB management, and the `dstui` maintenance menu.
 - TUI and maintenance installers fetched and verified from the `Gold-bug-tui` Release during the build.
 
@@ -34,6 +34,7 @@ Subscribe to the rolling desktop feed in Droidspaces: [Chinese RootFS (GitHub)](
 
 - [Droidspaces-OSS](https://github.com/ravindu644/Droidspaces-OSS/): runtime foundation.
 - [mesa-for-android-container](https://github.com/lfdevs/mesa-for-android-container): Snapdragon GPU driver support.
+- [libhybris](https://github.com/ravindu644/libhybris) and [android-headers](https://github.com/Halium/android-headers): build the MediaTek Mali userland for Fedora and Debian 13 KDE Anland images.
 - [droidspaces-media-decode](https://github.com/Re-s/droidspaces-media-decode): Android MediaCodec hardware decoding for containers.
 - [Anland](https://github.com/superturtlee/anland): Wayland display backend and related work.
 - [Droidspaces USB Manager](https://github.com/Yizhou147/Droidspaces-USB-Manager): USB storage and ADB device management.

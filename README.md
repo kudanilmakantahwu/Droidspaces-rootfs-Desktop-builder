@@ -13,7 +13,7 @@
 ## 项目内容
 
 - 八种发行版构建目标，支持 X11 与 Anland Wayland（依桌面和发行版而定）。
-- 可选中文环境、Fcitx5、Google Chrome、Snapdragon GPU 支持、音频转发、开发工具和 Docker。
+- 可选中文环境、Fcitx5、Google Chrome、Snapdragon Adreno 与 Fedora/Debian 13 的 MediaTek Mali GPU 支持、音频转发、开发工具和 Docker。
 - RootFS 自动发布到 GitHub Releases；容器内提供桌面会话、USB 管理和 `dstui` 维护菜单。
 - TUI 与维护安装器在构建时从 `Gold-bug-tui` Release 获取并校验。
 
@@ -34,6 +34,7 @@
 
 - [Droidspaces-OSS](https://github.com/ravindu644/Droidspaces-OSS/)：提供项目运行环境基础。
 - [mesa-for-android-container](https://github.com/lfdevs/mesa-for-android-container)：提供 Snapdragon GPU 驱动支持。
+- [libhybris](https://github.com/ravindu644/libhybris) 与 [android-headers](https://github.com/Halium/android-headers)：为 Fedora 与 Debian 13 的 KDE Anland 镜像构建 MediaTek Mali 用户态。
 - [droidspaces-media-decode](https://github.com/Re-s/droidspaces-media-decode)：提供 Android MediaCodec 容器硬件解码支持。
 - [Anland](https://github.com/superturtlee/anland)：提供 Wayland 显示后端及相关工作。
 - [Droidspaces USB Manager](https://github.com/Yizhou147/Droidspaces-USB-Manager)：提供 USB 存储和 ADB 设备管理工具。

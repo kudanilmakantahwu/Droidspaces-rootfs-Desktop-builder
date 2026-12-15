@@ -147,10 +147,20 @@ for file in "${!expected_files[@]}"; do
   size_bytes="$(stat -c %s -- "$path")"
   if [[ "$language" == zh ]]; then
     name="${distro_name[$distro]} - ${desktop_label[$desktop]}（Anland Wayland）"
-    description="${distro_detail_zh[$distro]}；${desktop_detail_zh[$desktop]}。镜像已配置 Droidspaces 桌面自启动，并启用高通 Adreno/Mesa 支持。"
+    if [[ "$desktop" == kde && "$distro" =~ ^(Debian-13|Fedora-43|Fedora-44|Fedora-45)$ ]]; then
+      gpu_zh="高通 Adreno/Mesa 与 MediaTek Mali/libhybris"
+    else
+      gpu_zh="高通 Adreno/Mesa"
+    fi
+    description="${distro_detail_zh[$distro]}；${desktop_detail_zh[$desktop]}。镜像已配置 Droidspaces 桌面自启动，并启用 ${gpu_zh} 支持。"
   else
     name="${distro_name[$distro]} - ${desktop_name[$desktop]} (Anland Wayland)"
-    description="${distro_detail_en[$distro]}; ${desktop_detail_en[$desktop]}. The image enables Droidspaces desktop autostart and Qualcomm Adreno/Mesa support."
+    if [[ "$desktop" == kde && "$distro" =~ ^(Debian-13|Fedora-43|Fedora-44|Fedora-45)$ ]]; then
+      gpu_en="Qualcomm Adreno/Mesa and MediaTek Mali/libhybris"
+    else
+      gpu_en="Qualcomm Adreno/Mesa"
+    fi
+    description="${distro_detail_en[$distro]}; ${desktop_detail_en[$desktop]}. The image enables Droidspaces desktop autostart and ${gpu_en} support."
   fi
   jq -n \
     --arg author 'Gold bug' \

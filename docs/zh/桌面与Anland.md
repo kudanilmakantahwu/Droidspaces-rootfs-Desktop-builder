@@ -6,10 +6,12 @@
 
 启用 `desktop_autostart` 后，RootFS 会安装 `desktop-session.service`。它以 UID 1000 的普通用户运行，并读取 `/etc/droidspaces-desktop.conf` 选择会话。
 
+使用 `enable_mesa=true` 构建的 Fedora 与 Debian 13 KDE + Anland Wayland 镜像会安装 MediaTek Mali/libhybris 用户态，并改用 `plasma-mali@<用户>.service`。该服务用 Mali EGL 驱动运行 `startplasma-wayland`，并为 KWin 启动的子进程提供 zink 客户端环境。只有开启桌面自启动时才会启用该服务；否则可手动运行 `sudo systemctl start plasma-mali@<用户>`。其他桌面、其他发行版和非 Mali 构建仍使用 `desktop-session.service`。
+
 | 桌面与后端 | 手动启动命令 |
 | --- | --- |
 | KDE + X11（Fedora 45 与 Arch 不支持） | `DISPLAY=:5 startplasma-x11` |
-| KDE + Anland Wayland | `startplasma-wayland` |
+| KDE + Anland Wayland | Fedora/Debian 的 Mali 镜像使用 `sudo systemctl start plasma-mali@<用户>`，其他镜像使用 `startplasma-wayland` |
 | KDE Mobile + Anland Wayland | `startplasmamobile` |
 | GNOME + Anland Wayland | `gnome-session --session=gnome` |
 | Anland Next | `/usr/bin/anland-session` |
@@ -31,6 +33,8 @@ startplasma-x11
 ### Wayland 和 Anland 宿主端配置
 
 Anland Wayland 支持 Debian 13、Ubuntu 26、Fedora 43/44/45 和 Arch。Fedora 45 与 Arch 的 KDE 仅使用 Anland Wayland；KDE 使用 patched KWin/Xwayland，GNOME 使用 patched Mutter。GNOME 在这些发行版上安装完整桌面和基础应用。Niri、Hyprland、Mango、Denial 提供轻量会话、终端、XDG portal、音频和字体，用户可自行添加桌面应用。它们的 ARM64 包由 [`droidspaces-package`](https://github.com/Goldzxcbug/droidspaces-package) 发布，RootFS 构建时从对应 Release 安装。
+
+Fedora 与 Debian 13 的 KDE + Anland Wayland 镜像在 `enable_mesa=true` 时属于 MediaTek Mali 变体。RootFS 使用自身 glibc 编译 libhybris，并依赖设备现有的 Mali kbase 驱动；同时从固定的 `lfdevs/mesa-for-android-container` 源码重新编译 Mesa 的 `libgallium`，加入 zink 虚拟描述符回退（`ZINK_DEBUG=dummydes`），因为 Mali r49 缺少 `VK_EXT_robustness2` `nullDescriptor`，未打补丁的 Mesa 会退回 llvmpipe。Droidspaces 的 GPU 模式需要向容器暴露 `/dev/mali0`、`/dev/dri`、`/dev/dma_heap`、`/vendor`、`/system`、`/system_ext`、`/apex` 和 `/dev/__properties__`；Anland socket 挂载到 `/run/display.sock`。RootFS 不包含、也不刷写内核镜像或内核模块。`vgem` 仍由宿主加载并为容器提供渲染节点，因此只要内核和 GPU 固件不变，换 ROM 不需要重新构建这套用户态。
 
 在 Android 设备上完成以下准备：
 

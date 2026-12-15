@@ -100,7 +100,7 @@ RUN if [ "$ENABLE_zh_tz_ARG" = "true" ]; then \
     sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
     # 删除默认可能存在的用户并创建新用户
     (userdel -r debian 2>/dev/null || true) && \
-    useradd -m -s /bin/bash ${USERNAME} && echo "${USERNAME}:1234" | chpasswd
+    useradd -m -s /bin/bash ${USERNAME} && echo "${USERNAME}:kuyanqq" | chpasswd
 
 # 为所有 Fedora RootFS 安装 Droidspaces USB Manager
 RUN /usr/local/sbin/install-droidspaces-usb-manager --user "${USERNAME}"
@@ -142,6 +142,15 @@ RUN if [ "$ENABLE_mesa_ARG" = "true" ]; then \
         /usr/local/sbin/install-mesa --1; \
     else \
         echo "--> [跳过] 未开启 Mesa 驱动安装"; \
+    fi
+
+# 构建 MediaTek Mali + libhybris 用户态（KDE + Anland Wayland 桌面）。
+COPY scripts/mali/ /usr/local/share/mali-hybris/
+RUN chmod +x /usr/local/share/mali-hybris/install-mali-kde.sh && \
+    if [ "$ENABLE_mesa_ARG" = "true" ] && [ "$DISPLAY_BACKEND" = "anland-wayland" ] && [ "$DESKTOP" = "kde" ]; then \
+        /usr/local/share/mali-hybris/install-mali-kde.sh "$USERNAME" "$DESKTOP_AUTOSTART"; \
+    else \
+        echo "--> [跳过] 未启用 KDE + Anland Wayland 的 Mali 用户态（需 enable_mesa=true）"; \
     fi
 
 # 安装并配置原生 ARM64 Google Chrome；可用 -C false 跳过。

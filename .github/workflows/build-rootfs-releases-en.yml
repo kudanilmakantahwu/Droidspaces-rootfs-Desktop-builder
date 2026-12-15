@@ -23,7 +23,7 @@ on:
         description: Custom username
         required: false
         type: string
-        default: Gold
+        default: niravelle
       desktop:
         description: Primary desktop (the one that autostarts)
         required: true

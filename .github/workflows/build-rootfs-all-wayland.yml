@@ -67,7 +67,7 @@ jobs:
     with:
       ui_language: zh
       build_target: all-wayland
-      custom_username: Gold
+      custom_username: niravelle
       desktop: all-wayland
       desktop_autostart: true
       display_backend: anland-wayland
@@ -96,7 +96,7 @@ jobs:
     with:
       ui_language: en
       build_target: all-wayland
-      custom_username: Gold
+      custom_username: niravelle
       desktop: all-wayland
       desktop_autostart: true
       display_backend: anland-wayland

@@ -6,10 +6,12 @@
 
 When `desktop_autostart` is enabled, the RootFS installs `desktop-session.service`. It runs the session as UID 1000 and reads `/etc/droidspaces-desktop.conf` to select the desktop.
 
+Fedora and Debian 13 KDE + Anland Wayland images built with `enable_mesa=true` install the MediaTek Mali/libhybris stack instead and use `plasma-mali@<user>.service`. That unit runs `startplasma-wayland` with KWin on the Mali EGL driver and gives KWin's children the zink client environment. It is enabled only when desktop autostart is on; otherwise start it manually with `sudo systemctl start plasma-mali@<user>`. Other desktops, other distributions, and non-Mali builds keep `desktop-session.service`.
+
 | Desktop and backend | Manual command |
 | --- | --- |
 | KDE + X11 (unavailable on Fedora 45 and Arch) | `DISPLAY=:5 startplasma-x11` |
-| KDE + Anland Wayland | `startplasma-wayland` |
+| KDE + Anland Wayland | `sudo systemctl start plasma-mali@<user>` on Fedora/Debian Mali images, otherwise `startplasma-wayland` |
 | KDE Mobile + Anland Wayland | `startplasmamobile` |
 | GNOME + Anland Wayland | `gnome-session --session=gnome` |
 | Anland Next | `/usr/bin/anland-session` |
@@ -31,6 +33,8 @@ startplasma-x11
 ### Anland Wayland host setup
 
 Anland Wayland supports Debian 13, Ubuntu 26, Fedora 43/44/45, and Arch. KDE on Fedora 45 and Arch uses Anland Wayland. KDE uses patched KWin/Xwayland; GNOME uses patched Mutter and installs a full desktop with common applications. Niri, Hyprland, Mango, and Denial include a lightweight session, terminal, XDG portal, audio, and fonts for users to extend. Their ARM64 packages are published by [`droidspaces-package`](https://github.com/Goldzxcbug/droidspaces-package) and installed from the matching Release during RootFS creation.
+
+Fedora and Debian 13 KDE + Anland Wayland builds with `enable_mesa=true` are the MediaTek Mali variant. The RootFS builds libhybris against its own glibc and expects the device's stock Mali kbase driver. It also rebuilds Mesa's `libgallium` from the pinned `lfdevs/mesa-for-android-container` source with the zink dummy-descriptor fallback (`ZINK_DEBUG=dummydes`), because Mali r49 lacks `VK_EXT_robustness2` `nullDescriptor` and unpatched Mesa falls back to llvmpipe. Droidspaces GPU mode must expose `/dev/mali0`, `/dev/dri`, `/dev/dma_heap`, `/vendor`, `/system`, `/system_ext`, `/apex`, and `/dev/__properties__`; the Anland socket is mounted at `/run/display.sock`. No kernel image or kernel module is shipped in the RootFS. `vgem` remains a host-side module and provides the container's render node, so ROM changes do not require rebuilding this stack as long as the kernel and GPU blobs stay the same.
 
 Prepare the Android device:
 

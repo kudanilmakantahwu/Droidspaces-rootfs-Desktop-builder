@@ -23,7 +23,7 @@ on:
         description: 自定义用户名
         required: false
         type: string
-        default: Gold
+        default: niravelle
       desktop:
         description: 主桌面（负责开机自启动的桌面）
         required: true
