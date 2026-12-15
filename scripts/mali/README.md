@@ -27,7 +27,10 @@ zink and falls back to llvmpipe. The build therefore compiles
 `lfdevs/mesa-for-android-container` with `mesa-zink-dummy-descriptors.patch`,
 which restores the dummy-descriptor fallback selected by `ZINK_DEBUG=dummydes`.
 `/etc/environment` is scrubbed of the Adreno/KGSL defaults written by the generic
-Mesa step, and login shells get the Anland variables instead.
+Mesa step, and login shells get the Anland variables instead. The installer also
+writes a low-overhead KWin profile for the KDE user: 60 FPS cap, low latency,
+no blur/contrast/translucency, and no window animations. This trades some
+eye-candy for better responsiveness on Mali through zink.
 
 ## Build inputs
 

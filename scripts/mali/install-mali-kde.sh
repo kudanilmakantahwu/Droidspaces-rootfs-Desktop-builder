@@ -369,6 +369,36 @@ install_runtime() {
     fi
 }
 
+configure_kde_performance() {
+    local home group effect
+    home="$(getent passwd "$USERNAME" | cut -d: -f6)"
+    group="$(id -gn "$USERNAME")"
+    [[ -n "$home" && -d "$home" ]] || return 0
+    if ! command -v kwriteconfig6 >/dev/null 2>&1 || \
+       ! command -v runuser >/dev/null 2>&1; then
+        log "kwriteconfig6/runuser unavailable; skipping KDE performance profile"
+        return 0
+    fi
+    install -d -m 0700 -o "$USERNAME" -g "$group" "$home/.config"
+    log "writing the low-overhead KDE compositor profile"
+    runuser -u "$USERNAME" -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" \
+        kwriteconfig6 --file kwinrc --group Compositing --key Enabled true
+    runuser -u "$USERNAME" -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" \
+        kwriteconfig6 --file kwinrc --group Compositing --key MaxFPS 60
+    runuser -u "$USERNAME" -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" \
+        kwriteconfig6 --file kwinrc --group Compositing --key LatencyPolicy Low
+    for effect in blurEnabled contrastEnabled kwin4_effect_translucencyEnabled \
+                  slideEnabled scaleEnabled fadeEnabled wobblywindowsEnabled \
+                  magiclampEnabled diminactiveEnabled; do
+        runuser -u "$USERNAME" -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" \
+            kwriteconfig6 --file kwinrc --group Plugins --key "$effect" false
+    done
+    runuser -u "$USERNAME" -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" \
+        kwriteconfig6 --file plasmarc --group KDE --key AnimationDurationFactor 0
+    runuser -u "$USERNAME" -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" \
+        kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0
+}
+
 cleanup_mesa_work() {
     if [[ -n "$MESA_WORK" ]]; then
         rm -rf "$MESA_WORK"
@@ -404,6 +434,7 @@ build_libhybris
 install_mesa_build_deps
 build_patched_mesa
 install_runtime
+configure_kde_performance
 cleanup
 log "Mali KDE stack installed for $USERNAME"
 if [[ "$AUTOSTART" == true ]]; then
