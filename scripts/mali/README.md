@@ -33,8 +33,9 @@ Mesa step, and login shells get the Anland variables instead.
 
 - libhybris: `ravindu644/libhybris` `feature/mali-desktop` pinned to
   `b56db802dcc4ddb6f3e14941572ce372b44872f5`, plus
-  `libhybris-mali.patch` (EGL GBM platform fallback, `aligned_alloc`, and
-  allocation-free legacy property parsing).
+  `libhybris-mali.patch` (EGL GBM platform fallback, `aligned_alloc`,
+  allocation-free legacy property parsing, and `libstdc++` linker flags for
+  Fedora's libhybris Android linker modules).
 - Android headers: `Halium/android-headers` `herrie/halium-14.0` pinned to
   `89db8ba815097af8a9c7650d2d5eefb378248839`.
 - Patched Mesa: `lfdevs/mesa-for-android-container` commit
