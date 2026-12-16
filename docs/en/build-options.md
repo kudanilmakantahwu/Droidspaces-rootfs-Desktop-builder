@@ -34,6 +34,9 @@ Choose the target, desktop, display backend, and optional features on the GitHub
 | --- | --- | --- |
 | `build_target` | Distribution, `all`, `all-wayland`; default `Debian-13` | Select build targets. |
 | `custom_username` | 1–32 letters, digits, `_`, or `-`, starting with a letter or `_`; default `niravelle` | Normal RootFS user. |
+| `custom_password` | Optional string; empty uses `custom_username` | Overrides the normal user's initial password. |
+
+> Note: `custom_password` is not a secret. It is visible in workflow logs and image build arguments. Use a throwaway password and change it on first login; SSH password authentication is disabled by default.
 | `desktop` | `none`, `KDE`, `KDE mobile`, `GNOME`, `Anland Next`, `Niri`, `Hyprland`, `Mango`, `Denial`; default `KDE` | Selects the primary desktop, i.e. the one that autostarts; `none` is command-line only. |
 | `extra_desktops` | Comma-separated desktop names, e.g. `Niri,Hyprland`; empty by default | Additional desktop profiles to build alongside the primary one; leave empty to build only the primary desktop. `none` cannot be combined with other desktops, and the option is ignored for the `all-wayland` target. |
 | `desktop_autostart` | `true` / `false`; default `true` | Installs the desktop startup service; automatically disabled with a log notice when `desktop` is `none`. |

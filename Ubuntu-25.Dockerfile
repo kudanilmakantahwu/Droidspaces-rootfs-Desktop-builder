@@ -17,6 +17,7 @@ ARG ENABLE_nosnap_ARG
 ARG ENABLE_systemd257_ARG
 ARG ENABLE_chrome_ARG=true
 ARG USERNAME
+ARG PASSWORD
 ######################################################
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -109,12 +110,12 @@ RUN sed -i '/en_US.UTF-8/s/^# //' /etc/locale.gen && \
     fi && \
     mkdir -p /var/run/sshd && \
     sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config && \
-    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
     # Ubuntu 默认用户是 ubuntu，删除它避免冲突
     (deluser --remove-home ubuntu || true) && \
     # 创建自定义用户并直接加入 shadow 组，确保锁屏验证权限
-    useradd -m -s /bin/bash -G shadow ${USERNAME} && echo "${USERNAME}:kuyanqq" | chpasswd && \
-    systemctl enable ssh
+    useradd -m -s /bin/bash -G shadow ${USERNAME} && echo "${USERNAME}:${PASSWORD}" | chpasswd && \
+    systemctl disable ssh || true
 
 # 为所有 Ubuntu RootFS 安装 Droidspaces USB Manager
 RUN /usr/local/sbin/install-droidspaces-usb-manager --user "${USERNAME}"

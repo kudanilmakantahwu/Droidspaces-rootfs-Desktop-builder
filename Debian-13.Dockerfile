@@ -16,6 +16,7 @@ ARG DISPLAY_BACKEND
 ARG ENABLE_systemd257_ARG
 ARG ENABLE_chrome_ARG=true
 ARG USERNAME
+ARG PASSWORD
 ARG ANLAND_RELEASE_REPOSITORY=Goldzxcbug/droidspaces-package
 ARG ANLAND_PACKAGE_REVISION=unknown
 ######################################################
@@ -108,10 +109,11 @@ RUN sed -i '/en_US.UTF-8/s/^# //' /etc/locale.gen && \
     # 配置 SSH 服务（禁用 root 密码登录，但允许常规密码认证）
     mkdir -p /var/run/sshd && \
     sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config && \
-    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
     # 如果容器内存在默认的 debian 用户，则将其连同家目录一起删除
     (deluser --remove-home debian || true) && \
-    useradd -m -s /bin/bash ${USERNAME} && echo "${USERNAME}:kuyanqq" | chpasswd
+    useradd -m -s /bin/bash ${USERNAME} && echo "${USERNAME}:${PASSWORD}" | chpasswd && \
+    (systemctl disable ssh || true)
 
 # 为所有 Debian RootFS 安装 Droidspaces USB Manager
 RUN /usr/local/sbin/install-droidspaces-usb-manager --user "${USERNAME}"

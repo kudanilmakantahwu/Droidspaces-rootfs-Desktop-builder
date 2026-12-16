@@ -15,7 +15,7 @@ ENABLE_systemd257="false"
 ENABLE_chrome="true"
 DISPLAY_BACKEND_INPUT="X11"
 # 解析输入参数 (-i 指定 Dockerfile，-v 指定版本号)
-while getopts "i:v:K:L:B:P:C:a:b:c:d:e:f:g:h:n:S:u:A:" opt; do
+while getopts "i:v:K:L:B:P:C:a:b:c:d:e:f:g:h:n:S:u:A:w:" opt; do
   case $opt in
     i) DOCKERFILE="$OPTARG" ;; 
     v) VERSION="$OPTARG" ;;    
@@ -41,6 +41,7 @@ while getopts "i:v:K:L:B:P:C:a:b:c:d:e:f:g:h:n:S:u:A:" opt; do
 done
 
 : "${USERNAME:=niravelle}"
+: "${PASSWORD:=${USERNAME}}"
 : "${ANLAND_RELEASE_REPOSITORY:=Goldzxcbug/droidspaces-package}"
 : "${ANLAND_PACKAGE_REVISION:=}"
 
@@ -219,6 +220,7 @@ docker buildx build \
   --build-arg ANLAND_RELEASE_REPOSITORY="$ANLAND_RELEASE_REPOSITORY" \
   --build-arg ANLAND_PACKAGE_REVISION="$ANLAND_PACKAGE_REVISION" \
   --build-arg USERNAME="$USERNAME" \
+  --build-arg PASSWORD="$PASSWORD" \
   -f "$DOCKERFILE" \
   .
 

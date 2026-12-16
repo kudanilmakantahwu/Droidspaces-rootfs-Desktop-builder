@@ -24,6 +24,11 @@ on:
         required: false
         type: string
         default: niravelle
+      custom_password:
+        description: Custom password; empty uses the username
+        required: false
+        type: string
+        default: ''
       desktop:
         description: Primary desktop (the one that autostarts)
         required: true
@@ -138,6 +143,7 @@ jobs:
       ui_language: en
       build_target: ${{ inputs.build_target }}
       custom_username: ${{ inputs.custom_username }}
+      custom_password: ${{ inputs.custom_password }}
       desktop: ${{ inputs.desktop }}
       extra_desktops: ${{ inputs.extra_desktops }}
       desktop_autostart: ${{ inputs.desktop_autostart }}

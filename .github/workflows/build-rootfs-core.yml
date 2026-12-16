@@ -14,6 +14,10 @@ on:
         required: false
         type: string
         default: niravelle
+      custom_password:
+        required: false
+        type: string
+        default: ''
       desktop:
         required: true
         type: string
@@ -401,6 +405,7 @@ jobs:
         env:
           ANLAND_RELEASE_REPOSITORY: ${{ inputs.wayland_package_repository }}
           CUSTOM_USERNAME: ${{ inputs.custom_username }}
+          CUSTOM_PASSWORD: ${{ inputs.custom_password }}
         run: |
           chmod +x build_rootfs-native.sh
           ./build_rootfs-native.sh \
@@ -421,7 +426,8 @@ jobs:
             -n "${{ inputs.nosnap }}" \
             -S "${{ inputs.enable_systemd257 }}" \
             -C "${{ inputs.enable_chrome }}" \
-            -u "$CUSTOM_USERNAME"
+            -u "$CUSTOM_USERNAME" \
+            -w "$CUSTOM_PASSWORD"
 
       - name: ${{ inputs.ui_language == 'zh' && '上传构建产物' || 'Upload build artifacts' }}
         uses: actions/upload-artifact@v6

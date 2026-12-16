@@ -13,7 +13,7 @@ ENABLE_systemd257="false"
 ENABLE_chrome="true"
 DISPLAY_BACKEND_INPUT="X11"
 # 解析输入参数 (-i 指定 Dockerfile，-v 指定版本号)
-while getopts "i:v:K:L:B:P:C:a:b:c:d:e:f:g:h:n:S:u:A:" opt; do
+while getopts "i:v:K:L:B:P:C:a:b:c:d:e:f:g:h:n:S:u:A:w:" opt; do
   case $opt in
     i) DOCKERFILE="$OPTARG" ;; # -i 参数赋值给 DOCKERFILE 变量
     v) VERSION="$OPTARG" ;;    # -v 参数赋值给 VERSION 变量
@@ -33,12 +33,14 @@ while getopts "i:v:K:L:B:P:C:a:b:c:d:e:f:g:h:n:S:u:A:" opt; do
     S) ENABLE_systemd257="$OPTARG" ;; # systemd 257 旧内核兼容
     C) ENABLE_chrome="$OPTARG" ;; # Google Chrome
     u) USERNAME="$OPTARG" ;; # 自定义用户名
+    w) PASSWORD="$OPTARG" ;; # 自定义密码
     A) LEGACY_ANLAND_INPUT="$OPTARG" ;; # 兼容旧参数
     *) echo "用法: $0 -i <target|template.Dockerfile> -K <none|KDE|'KDE mobile'|GNOME> [-B <x11|anland-wayland>]" ; exit 1 ;;
   esac
 done
 
 : "${USERNAME:=niravelle}"
+: "${PASSWORD:=${USERNAME}}"
 : "${ANLAND_RELEASE_REPOSITORY:=Goldzxcbug/droidspaces-package}"
 : "${ANLAND_PACKAGE_REVISION:=}"
 
@@ -219,6 +221,7 @@ docker buildx build \
   --build-arg ANLAND_RELEASE_REPOSITORY="$ANLAND_RELEASE_REPOSITORY" \
   --build-arg ANLAND_PACKAGE_REVISION="$ANLAND_PACKAGE_REVISION" \
   --build-arg USERNAME="$USERNAME" \
+  --build-arg PASSWORD="$PASSWORD" \
   -f "$DOCKERFILE" \
   .
 
