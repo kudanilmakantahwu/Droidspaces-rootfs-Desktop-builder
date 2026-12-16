@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Plasma default scale
+Comment=Apply the 250% Anland output scale once per user
+Exec=/usr/local/libexec/plasma-default-scale
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-after=panel

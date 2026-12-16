@@ -19,9 +19,6 @@ ExecStartPre=/bin/sh -c 'for i in $(seq 60); do [ -S /run/display.sock ] && exit
 # install copies the contents only, so the capability stays behind. See /opt/hy/bin/kwin_wayland.
 ExecStartPre=+/bin/sh -c '[ /opt/hy/libexec/kwin_wayland -nt /usr/bin/kwin_wayland ] || install -Dm755 /usr/bin/kwin_wayland /opt/hy/libexec/kwin_wayland'
 ExecStart=/usr/bin/startplasma-wayland
-# Apply the image's 250 % default scale once per user, after KWin has created
-# its output configuration. Runs as root (+) only to reach the user's session.
-ExecStartPost=+/usr/local/libexec/plasma-default-scale %i
 # pam_systemd moves the session into its own scope, outside this service, so a stop alone
 # leaves KWin running and the next start fails. End the user's sessions on every stop.
 ExecStopPost=-/usr/bin/loginctl terminate-user %i

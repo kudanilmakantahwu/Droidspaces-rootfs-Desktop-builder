@@ -19,6 +19,7 @@ module is built here.
 | `/opt/hy/vk` | hybris Vulkan/OpenCL shims exposed to the client stack |
 | `/etc/systemd/system/plasma-mali@.service` | KDE session unit; enabled only when desktop autostart is on |
 | `/usr/local/libexec/plasma-default-scale` | one-time per-user Plasma output scale setter (250 %) |
+| `/etc/xdg/autostart/plasma-default-scale.desktop` | starts the scale setter inside the Plasma session |
 
 The image keeps the Mesa 27 release asset installed by `install-mesa --1`, but
 replaces its `libgallium` with a patched build. KWin uses the Mali vendor EGL

@@ -333,6 +333,8 @@ install_runtime() {
 
     install -m 0644 "$ASSETS/plasma-mali@.service" /etc/systemd/system/plasma-mali@.service
     install -Dm0755 "$ASSETS/plasma-default-scale.sh" /usr/local/libexec/plasma-default-scale
+    install -Dm0644 "$ASSETS/plasma-default-scale.desktop" \
+        /etc/xdg/autostart/plasma-default-scale.desktop
 
     # The generic builder enables desktop-session.service for autostart. The
     # Mali image uses the instance service instead so the KWin wrapper and the
