@@ -128,6 +128,9 @@ if [[ "$desktop" == kde && ! -e "$rootfs/home/$username/.config/kwinrc" ]]; then
     cat > "$rootfs/home/$username/.config/kwinrc" <<'EOF'
 [Compositing]
 Enabled=false
+
+[Wayland]
+InputMethod=/usr/share/applications/com.github.maliit.keyboard.desktop
 EOF
 fi
 

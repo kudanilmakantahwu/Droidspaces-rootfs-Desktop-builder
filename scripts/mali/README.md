@@ -37,6 +37,23 @@ marker `~/.config/.plasma-default-scale-250` records that the default was
 applied, so a later scale chosen in System Settings is preserved. Delete the
 marker to apply the 250 % default again.
 
+## On-screen keyboard
+
+KDE Plasma Wayland uses Maliit through KWin's input-method interface. The
+Debian, Ubuntu and Fedora KDE package sets install `maliit-keyboard`, and the
+generated `kwinrc` selects it:
+
+```
+[Wayland]
+InputMethod=/usr/share/applications/com.github.maliit.keyboard.desktop
+```
+
+`/opt/hy/etc/mali-gpu.env` also sets `KWIN_IM_SHOW_ALWAYS=1`. Anland exposes no
+hardware keyboard, so without this KWin keeps the virtual keyboard disabled
+even when the lock screen or an application requests text input. With the
+variable set, Maliit appears on text focus and on the lock screen. Remove the
+variable only if the image should not offer an on-screen keyboard.
+
 ## Build inputs
 
 - libhybris: `ravindu644/libhybris` `feature/mali-desktop` pinned to
