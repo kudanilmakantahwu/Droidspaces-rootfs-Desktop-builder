@@ -18,6 +18,7 @@ module is built here.
 | `/opt/hy/etc/mali-gpu.env` | client environment (`zink` on hybris Vulkan, dummy descriptors, paths, Mali quirks) |
 | `/opt/hy/vk` | hybris Vulkan/OpenCL shims exposed to the client stack |
 | `/etc/systemd/system/plasma-mali@.service` | KDE session unit; enabled only when desktop autostart is on |
+| `/usr/local/libexec/plasma-default-scale` | one-time per-user Plasma output scale setter (250 %) |
 
 The image keeps the Mesa 27 release asset installed by `install-mesa --1`, but
 replaces its `libgallium` with a patched build. KWin uses the Mali vendor EGL
@@ -28,6 +29,12 @@ zink and falls back to llvmpipe. The build therefore compiles
 which restores the dummy-descriptor fallback selected by `ZINK_DEBUG=dummydes`.
 `/etc/environment` is scrubbed of the Adreno/KGSL defaults written by the generic
 Mesa step, and login shells get the Anland variables instead.
+
+The first login applies a 250 % Plasma output scale through `kscreen-doctor`
+(the Anland output is discovered, so custom resolutions still work). The
+marker `~/.config/.plasma-default-scale-250` records that the default was
+applied, so a later scale chosen in System Settings is preserved. Delete the
+marker to apply the 250 % default again.
 
 ## Build inputs
 
